@@ -52,4 +52,4 @@ jobs:
           TAG: ${{ github.ref_name }}
           RUNNER: ${{ matrix.runner }}
           STORE_PATH: ${{ steps.build.outputs.path }}
-        run: cachix pin egregius313-public "git-pull-preserve-${TAG}-${RUNNER}" "$STORE_PATH"
+        run: cachix pin egregius313-public "gh-dependabot-${TAG}-${RUNNER}" "$STORE_PATH"
