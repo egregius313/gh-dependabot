@@ -30,20 +30,23 @@ jobs:
           name: egregius313-public
           skipPush: true
 
-      - name: Build
-        run: nix build --no-update-lock-file
+      - name: Build and run install checks
+        id: build
+        run: |
+          path=$(nix build -L --no-update-lock-file --print-out-paths)
+          echo "path=$path" >> "$GITHUB_OUTPUT"
 
       - name: Verify extension executable
         run: test -x result/bin/gh-dependabot
 
       - name: Publish to Cachix
-        if: github.event_name == 'push' && github.ref == 'refs/heads/cachix-main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/cachix-main' || github.ref_type == 'tag')
         env:
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
-        run: cachix push egregius313-public ./result
+        run: cachix push egregius313-public "${{ steps.build.outputs.path }}"
 
       - name: Pin release in Cachix
-        if: github.event_name == 'push' && github.ref == 'refs/heads/cachix-main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/cachix-main' || github.ref_type == 'tag')
         env:
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
           TAG: ${{ github.ref_name }}
